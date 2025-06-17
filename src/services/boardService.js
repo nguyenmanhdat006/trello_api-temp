@@ -7,12 +7,12 @@ import { ApiError } from '~/utils/ApiError'
 import { columnModel } from '~/models/columnModel'
 import { cardModel } from '~/models/cardModel'
 
-
+//
 const createBoard = async (reqBody) => {
   try {
     const newBoard = {
       // Xử lí logic dữ liệu tùy đặc thù dự án
-      ...reqBody,
+      ...reqBody, //"Trải" tất cả các cặp key-value từ object reqBody vào object mới newBoard.
       slug: slugify(reqBody.title),
     }
 
@@ -96,7 +96,7 @@ const moveCardBetweenDifferentColumn = async (reqBody) => {
       columnId: reqBody.nextColumnId,
     })
 
-    return { updateResult: 'Successfully!'}
+    return { updateResult: 'Successfully!' }
   } catch (error) {
     throw error
   }

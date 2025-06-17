@@ -13,7 +13,7 @@ const BOARD_COLLECTION_SCHEMA = Joi.object({
   slug: Joi.string().required().min(3).trim().strict(),
   description: Joi.string().required().min(3).max(256).trim().strict(),
   type: Joi.string().valid(BOARD_TYPE.PUBLIC, BOARD_TYPE.PRIVATE).required(),
-  columnOrderIds: Joi.array()
+  columnOrderIds: Joi.array() //mảng chứa các ObjectId của columns
     .items(Joi.string().pattern(OBJECT_ID_RULE).message(OBJECT_ID_RULE_MESSAGE))
     .default([]),
   createdAt: Joi.date().timestamp('javascript').default(Date.now),
@@ -24,34 +24,40 @@ const BOARD_COLLECTION_SCHEMA = Joi.object({
 const INVALD_UPDATE_FIELD = ['_id', 'createdAt']
 
 const validateBeforeCreate = async (data) => {
-  return await BOARD_COLLECTION_SCHEMA.validateAsync(data, {
+  return await BOARD_COLLECTION_SCHEMA.validateAsync(data, { //hàm validateAsync của Joi sẽ trả về dữ liệu đã được validate theo Board_COLLECTION_SCHEMA
+    // Nếu có lỗi thì sẽ ném ra lỗi, nếu không có lỗi thì sẽ trả về dữ liệu đã được validate
     abortEarly: false,
   })
 }
 
+
+// tạo mới 1 board
+//data(dữ liệu được validate) chú không phải là req.body bởi vì ở tầng model không có req, res nên không nhận biết được req.body
 const createBoard = async (data) => {
   try {
     const validData = await validateBeforeCreate(data)
-    const createdBoard = await GET_DB()
-      .collection(BOARD_COLLECTION_NAME)
-      .insertOne(validData)
+    const createdBoard = await GET_DB() //kết nối đến database trả về databaseInstance
+      .collection(BOARD_COLLECTION_NAME) //truy cập đến collection boards
+      .insertOne(validData) //thêm một bản ghi mới vào collection boards
     return createdBoard
+    // await dùng để đợi khi thao tác insert hoàn tất, sau đó gán kết q
+
   } catch (error) {
     // Để new Error mới có stack trace
     throw new Error(error)
   }
 }
-
+// hàm findOneById sẽ tìm kiếm 1 document(bản ghi) trong collection boards theo id
 const findOneById = async (id) => {
   try {
     const result = await GET_DB()
       .collection(BOARD_COLLECTION_NAME)
-      .findOne({ _id: new ObjectId(id) })
+      .findOne({ _id: new ObjectId(id) }) //tìm bản ghi có _id trùng với id được truyền vào
     return result
   } catch (error) {
     throw new Error(error)
   }
-}
+} //Trong MongoDB, _id là kiểu ObjectId, nên id truyền vào (dạng chuỗi) cần được ép kiểu về ObjectId bằng new ObjectId(id) .
 
 // Query tổng hợp aggregate để lấy toàn bộ Columns và Cards thuộc về Board
 const getDetails = async (id) => {

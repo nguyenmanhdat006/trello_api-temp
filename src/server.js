@@ -20,7 +20,7 @@ const START_SERVER = () => {
   //Use APIs_V1
   app.use('/v1', APIs_V1)
 
-  //Middleware xử lí lỗi tập trung, chỉ được gọi khi có lỗi xảy ra trong app
+  //Middleware xử lí lỗi tập trung, chỉ được gọi khi có lỗi xảy ra trong app, nên được gọi sau tất cả các route
   app.use(errorHandlingMiddleware)
 
   if (env.BUILD_MODE === 'production') {
