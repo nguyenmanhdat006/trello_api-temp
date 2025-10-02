@@ -2,14 +2,17 @@ import express from 'express'
 import { StatusCodes } from 'http-status-codes'
 import { boardValidation } from '~/validations/boardValidation'
 import { boardController } from '~/controllers/boardController'
+import { upload } from '~/middlewares/uploadMiddeware'
 
 const Router = express.Router()
 
 Router.route('/')
-  .get((req, res) => {
-    res.status(StatusCodes.OK).json({ message: 'GET: API get list boards' })
-  })
-  .post(boardValidation.createBoard, boardController.createBoard)
+  .get(boardController.getAllBoards)
+  .post(
+    upload.single('file'),
+    boardValidation.createBoard,
+    boardController.createBoard
+  )
 
 Router.route('/:id')
   .get(boardController.getDetails)
@@ -21,7 +24,9 @@ Router.route('/:id')
   })
 
 // API hỗ trợ việc di chuyển card giữa 2 column khác nhau
-Router.route('/supports/moving_card')
-  .put(boardValidation.moveCardBetweenDifferentColumn, boardController.moveCardBetweenDifferentColumn)
+Router.route('/supports/moving_card').put(
+  boardValidation.moveCardBetweenDifferentColumn,
+  boardController.moveCardBetweenDifferentColumn
+)
 
 export const boardRoute = Router

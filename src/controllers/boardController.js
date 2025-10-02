@@ -4,6 +4,12 @@ import { boardService } from '~/services/boardService'
 //controller được express gọi khi có request đến endpoint tạo board
 const createBoard = async (req, res, next) => {
   try {
+    // console.log('req.body:', req.body)
+    // console.log('req.query:', req.query)
+    // console.log('req.params:', req.params)
+    // console.log('req.files:', req.files)
+    // console.log('req.cookies:', req.cookies)
+    // console.log('req.jwtDecoded:', req.jwtDecoded)
 
     // Điều hướng sang tầng Service
     const createdBoard = await boardService.createBoard(req.body)
@@ -40,7 +46,6 @@ const updateBoard = async (req, res, next) => {
   }
 }
 
-
 //nhận dữ liệu từ req.body => gọi service xử lý di chuyển card giữa các cột => trả về kết quả mới
 const moveCardBetweenDifferentColumn = async (req, res, next) => {
   try {
@@ -52,9 +57,26 @@ const moveCardBetweenDifferentColumn = async (req, res, next) => {
   }
 }
 
+const getAllBoards = async (req, res, next) => {
+  try {
+    // Nếu muốn có filter từ query params, ví dụ ?type=public
+    const filter = {}
+    if (req.query.type) {
+      filter.type = req.query.type
+    }
+
+    const boards = await boardService.getAllBoards(filter)
+
+    res.status(StatusCodes.OK).json(boards)
+  } catch (error) {
+    next(error)
+  }
+}
+
 export const boardController = {
   createBoard,
   getDetails,
   updateBoard,
   moveCardBetweenDifferentColumn,
+  getAllBoards,
 }

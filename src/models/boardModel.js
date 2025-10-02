@@ -11,7 +11,9 @@ const BOARD_COLLECTION_NAME = 'boards'
 const BOARD_COLLECTION_SCHEMA = Joi.object({
   title: Joi.string().required().min(3).max(50).trim().strict(),
   slug: Joi.string().required().min(3).trim().strict(),
-  description: Joi.string().required().min(3).max(256).trim().strict(),
+  image: Joi.string().trim().strict().allow(null, ''),
+  color: Joi.string().trim().strict().allow(null, ''),
+  description: Joi.string().min(3).max(256).trim().strict(),
   type: Joi.string().valid(BOARD_TYPE.PUBLIC, BOARD_TYPE.PRIVATE).required(),
   columnOrderIds: Joi.array() //mảng chứa các ObjectId của columns
     .items(Joi.string().pattern(OBJECT_ID_RULE).message(OBJECT_ID_RULE_MESSAGE))
@@ -154,6 +156,23 @@ const updateBoard = async (boardId, updateData) => {
   }
 }
 
+const getAllBoards = async (filter = {}) => {
+  try {
+    // Thêm mặc định _destroy: false
+    const query = { _destroy: false, ...filter }
+
+    const boards = await GET_DB()
+      .collection(BOARD_COLLECTION_NAME)
+      .find(query)
+      .sort({ createdAt: -1 }) // sắp xếp mới nhất lên trước, tuỳ ý
+      .toArray()
+
+    return boards
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const boardModel = {
   BOARD_COLLECTION_NAME,
   BOARD_COLLECTION_SCHEMA,
@@ -163,4 +182,5 @@ export const boardModel = {
   pushColumnOrderIds,
   updateBoard,
   pullColumnOrderIds,
+  getAllBoards
 }
