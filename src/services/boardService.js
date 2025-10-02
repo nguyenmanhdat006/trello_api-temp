@@ -11,7 +11,7 @@ const createBoard = async (reqBody) => {
   try {
     const newBoard = {
       // Xử lí logic dữ liệu tùy đặc thù dự án
-      ...reqBody,
+      ...reqBody, //"Trải" tất cả các cặp key-value từ object reqBody vào object mới newBoard.
       slug: slugify(reqBody.title),
     }
 
@@ -95,15 +95,6 @@ const moveCardBetweenDifferentColumn = async (reqBody) => {
     })
 
     return { updateResult: 'Successfully!' }
-  } catch (error) {
-    throw error
-  }
-}
-
-const getAllBoards = async (filter = {}) => {
-  try {
-    const boards = await boardModel.getAllBoards(filter)
-    return boards
   } catch (error) {
     throw error
   }

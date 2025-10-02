@@ -1,6 +1,7 @@
 import { StatusCodes } from 'http-status-codes'
 import { boardService } from '~/services/boardService'
 
+//controller được express gọi khi có request đến endpoint tạo board
 const createBoard = async (req, res, next) => {
   try {
     // console.log('req.body:', req.body)
@@ -9,17 +10,6 @@ const createBoard = async (req, res, next) => {
     // console.log('req.files:', req.files)
     // console.log('req.cookies:', req.cookies)
     // console.log('req.jwtDecoded:', req.jwtDecoded)
-    let columnOrderIds = req.body.columnOrderIds
-
-    if (typeof columnOrderIds === 'string') {
-      try {
-        columnOrderIds = JSON.parse(columnOrderIds)
-      } catch (e) {
-        columnOrderIds = []
-      }
-    }
-    req.body.columnOrderIds = columnOrderIds
-    req.body.image = req?.file?.filename ?? req.body.image
 
     // Điều hướng sang tầng Service
     const createdBoard = await boardService.createBoard(req.body)
@@ -27,9 +17,12 @@ const createBoard = async (req, res, next) => {
     //Có kết quả thì trả về phía Client
     res.status(StatusCodes.CREATED).json(createdBoard)
   } catch (error) {
-    next(error)
+    next(error) //nhận vào next như một đối số để có thể chuyển lỗi sang error-handling middleware
+    //để xử lý lỗi một cách tập trung
   }
 }
+
+//lấy boardID từ request params => trả về chi tiết của board đó
 const getDetails = async (req, res, next) => {
   try {
     const boardId = req.params.id
@@ -41,6 +34,7 @@ const getDetails = async (req, res, next) => {
   }
 }
 
+//lấy boardID từ request params => cập nhật thông tin của board đó => trả về thông tin đã cập nhật
 const updateBoard = async (req, res, next) => {
   try {
     const boardId = req.params.id
@@ -52,6 +46,7 @@ const updateBoard = async (req, res, next) => {
   }
 }
 
+//nhận dữ liệu từ req.body => gọi service xử lý di chuyển card giữa các cột => trả về kết quả mới
 const moveCardBetweenDifferentColumn = async (req, res, next) => {
   try {
     const result = await boardService.moveCardBetweenDifferentColumn(req.body)
